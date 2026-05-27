@@ -1,0 +1,6 @@
+.env
+.gocache/
+bin/
+*.exe
+*.test
+coverage.out
