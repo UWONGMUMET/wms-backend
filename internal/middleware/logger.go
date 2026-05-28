@@ -12,18 +12,27 @@ import (
 func Logger() gin.HandlerFunc {
 	return func (c *gin.Context) {
 		start := time.Now()
+		path := c.Request.URL.Path
 		c.Next()
 
 		duration := time.Since(start)
+		statusCode := c.Writer.Status()
+
 		log.Printf(
 			"[%s] %s %s | Status: %d | Duration: %v | IP: %s",
 			time.Now().Format("2006-01-02 15:04:05"),
 			c.Request.Method,
-			c.Request.URL.Path,
-			c.Writer.Status(),
+			path,
+			statusCode,
 			duration,
 			c.ClientIP(),
 		)
+
+		if len(c.Errors) > 0 {
+			for _, e := range c.Errors {
+				log.Printf("[ERROR] %s %s -> %v", c.Request.Method, path, e.Err)
+			}
+		}
 	}
 }
 
