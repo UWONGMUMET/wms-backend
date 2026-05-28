@@ -2,6 +2,7 @@ package handler
 
 import (
 	"net/http"
+	"wms-backend/internal/entity"
 	"wms-backend/internal/middleware"
 
 	"github.com/gin-gonic/gin"
@@ -48,6 +49,18 @@ func (r *Router) Setup() {
 		users := protected.Group("/users")
 		{
 			users.GET("/me", r.userHandler.GetProfile)
+		}
+
+		admin := protected.Group("/admin")
+		admin.Use(r.authMiddleware.RequireRoles(entity.RoleAdmin))
+		{
+			admin.GET("/users", r.userHandler.ListUsers)
+		}
+
+		manager := protected.Group("/manager")
+		manager.Use(r.authMiddleware.RequireRoles(entity.RoleManager))
+		{
+			_ = manager
 		}
 	}
 }
