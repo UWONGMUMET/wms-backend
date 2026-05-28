@@ -2,9 +2,11 @@ package handler
 
 import (
 	"errors"
+	"net/http"
 	"wms-backend/internal/entity"
 	userUsecase "wms-backend/internal/usecase/user"
 	"wms-backend/pkg/response"
+	"wms-backend/pkg/validator"
 
 	"github.com/gin-gonic/gin"
 )
@@ -23,7 +25,12 @@ func (h *UserHandler) Register(c *gin.Context) {
 	var req userUsecase.RegisterRequest
 
 	if err := c.ShouldBindJSON(&req); err != nil {
-		response.BadRequest(c, "Invalid request body", err.Error())
+		validationErrs := validator.FormatErrors(err)
+		if len(validationErrs) > 0 {
+			response.BadRequest(c, "Validation failed", validationErrs)
+		} else {
+			response.BadRequest(c, "Invalid request body", err.Error())
+		}
 		return
 	}
 
@@ -55,7 +62,7 @@ func (h *UserHandler) Login(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, entity.ErrInvalidCredentials):
-			response.NotFound(c, "Invalid email or password")
+			response.Unauthorized(c, "Invalid email or password")
 		case errors.Is(err, entity.ErrForbidden):
 			response.Forbidden(c, "Account is inactive")
 		default:
@@ -111,4 +118,11 @@ func (h *UserHandler) RefreshToken(c *gin.Context) {
 		return
 	}
 	response.OK(c, "Refresh token successful", result)
+}
+
+func (h *UserHandler) ListUsers(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{
+		"message": " Admin only endpoint works!",
+		"role": c.GetString("user_role"),
+	})
 }
